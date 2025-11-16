@@ -170,9 +170,12 @@ async def login(user_data: UserLogin):
         email=user["email"]
     )
 
+class MasterPasswordVerify(BaseModel):
+    master_password_hash: str
+
 @api_router.post("/auth/verify-master-password")
 async def verify_master_password(
-    master_password_hash: str = Field(...),
+    data: MasterPasswordVerify,
     current_user: dict = Depends(get_current_user)
 ):
     user = await db.users.find_one({"id": current_user["user_id"]})
@@ -180,7 +183,7 @@ async def verify_master_password(
         raise HTTPException(status_code=404, detail="User not found")
     
     # Compare the provided hash with stored hash
-    if user["master_password_hash"] != master_password_hash:
+    if user["master_password_hash"] != data.master_password_hash:
         raise HTTPException(status_code=401, detail="Invalid master password")
     
     return {"verified": True}
